@@ -26,7 +26,6 @@ Enquanto a lista estiver vazia, a seção mostra "Demonstrações a caminho".
 1. Crie um repositório no GitHub e envie este projeto para a branch `main`.
 2. No repositório: **Settings → Pages → Source: GitHub Actions**.
 3. A cada push, o workflow `.github/workflows/deploy.yml` gera e publica o site.
-4. Depois de publicado, troque `./og.png` em `index.html` pelo endereço completo
-   (ex.: `https://SEU-USUARIO.github.io/developer-roblox/og.png`) para a prévia do link aparecer no Discord.
+Site publicado: https://imghostxz.github.io/developer-roblox/
 
 A imagem de prévia é gerada a partir de `scripts/og.html` (abra no Chrome e tire um print de 1200×630, ou peça para regenerar).
