@@ -1,0 +1,2 @@
+Coloque aqui os vídeos (.mp4) e, em posters/, as capas (.webp ou .jpg).
+Depois adicione cada projeto na lista `projects` em src/content.ts (há exemplos comentados lá).
