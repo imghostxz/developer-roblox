@@ -4,12 +4,20 @@ import { Reveal } from "./Reveal";
 
 const asset = (p?: string) => (p ? `${import.meta.env.BASE_URL}${p}` : undefined);
 const thumbOf = (p: Project) =>
-  asset(p.poster) ?? (p.youtube ? `https://i.ytimg.com/vi/${p.youtube}/hqdefault.jpg` : undefined);
+  asset(p.poster) ?? asset(p.image) ?? (p.youtube ? `https://i.ytimg.com/vi/${p.youtube}/hqdefault.jpg` : undefined);
 
 function PlayIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
       <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function ExpandIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+      <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
     </svg>
   );
 }
@@ -52,6 +60,8 @@ function Player({ p, onClose }: { p: Project | null; onClose: () => void }) {
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                 allowFullScreen
               />
+            ) : p.image ? (
+              <img src={asset(p.image)} alt={p.title} className="dialog-image" />
             ) : null}
           </div>
           <div className="dialog-body">
@@ -161,7 +171,7 @@ export function Projects() {
                   type="button"
                   className="card card-hover pcard"
                   onClick={() => setOpen(p)}
-                  aria-label={`Assistir ${p.title}`}
+                  aria-label={`${p.image ? "Ver" : "Assistir"} ${p.title}`}
                   onPointerEnter={(e) => {
                     if (e.pointerType !== "mouse") return;
                     e.currentTarget.querySelector("video")?.play().catch(() => {});
@@ -178,7 +188,7 @@ export function Projects() {
                     {thumbOf(p) && <img src={thumbOf(p)} alt="" loading="lazy" />}
                     {/* Hover preview (mouse only): muted, loads nothing until hovered */}
                     {p.video && <video className="hover-preview" src={asset(p.video)} muted loop playsInline preload="none" aria-hidden />}
-                    <span className="play"><PlayIcon /></span>
+                    <span className="play">{p.image ? <ExpandIcon /> : <PlayIcon />}</span>
                   </div>
                   <div className="pcard-body">
                     <p className="tag">{p.category}</p>

@@ -43,14 +43,78 @@ export type Project = {
   description: string;
   video?: string;
   youtube?: string;
+  image?: string; // print estático (sem vídeo)
   poster?: string;
   featured?: boolean;
 };
 
-export const categories = ["Gameplay", "Interfaces", "Sistemas", "VFX", "Ferramentas"] as const;
+export const categories = ["Mapas", "Interfaces", "Sistemas", "Gameplay", "VFX", "Ferramentas"] as const;
 export type Category = (typeof categories)[number];
 
-export const projects: Project[] = [];
+const m = (id: string) => ({ video: `media/${id}.mp4`, poster: `media/posters/${id}.webp` });
+
+export const projects: Project[] = [
+  {
+    id: "gotico", ...m("gotico"), featured: true,
+    title: "Mapa gótico vermelho escuro",
+    category: "Mapas",
+    description: "Cemitério gótico com arcos, lustres e lampiões ao longo de um caminho central, em uma paleta vermelha e preta.",
+  },
+  {
+    id: "rua", ...m("rua"), featured: true,
+    title: "Roupas de Rua de Nicho",
+    category: "Mapas",
+    description: "Praça urbana noturna com prédios iluminados, árvores e manequins expostos entre grades e bancos.",
+  },
+  {
+    id: "memes", ...m("memes"), featured: true,
+    title: "Ideias de Roupas de Memes",
+    category: "Mapas",
+    description: "Cenário dourado e rosa com colunas, palmeiras e painéis de Top Donators, Live Purchases e Top Spenders.",
+  },
+  {
+    id: "pretobranco", ...m("pretobranco"),
+    title: "Preto e Branco",
+    category: "Mapas",
+    description: "Mapa monocromático com trilhos, pinheiros e nuvens, visto de cima até o ponto de entrada.",
+  },
+  {
+    id: "qcore", ...m("qcore"),
+    title: "Roupas Q-CORE por Fer",
+    category: "Mapas",
+    description: "Showroom escuro com detalhes em neon amarelo, pedestais iluminados e painéis de ranking.",
+  },
+  {
+    id: "femininas", ...m("femininas"),
+    title: "Roupas Femininas Q-CORE",
+    category: "Mapas",
+    description: "Sala em rosa neon com pôsteres, tapetes e o pódio do Hall of Fame.",
+  },
+  {
+    id: "sistema-vermelho", image: "media/sistema-vermelho.webp",
+    title: "Sistema de avatar vermelho",
+    category: "Interfaces",
+    description: "Interface de loja de roupas com Buy Outfits, Save Outfits, Reset Avatar, Emotes e Animations.",
+  },
+  {
+    id: "sistema-pink", image: "media/sistema-pink.webp",
+    title: "Sistema de avatar Pink",
+    category: "Interfaces",
+    description: "A mesma base de loja de roupas em uma versão rosa, com manequins e painéis de ranking.",
+  },
+  {
+    id: "qcore-interface", image: "media/qcore-interface.webp",
+    title: "Interface Q-CORE",
+    category: "Interfaces",
+    description: "HUD com catálogo, outfits salvos, emotes e animações sobre o showroom Q-CORE.",
+  },
+  {
+    id: "memes-interface", image: "media/memes-interface.webp",
+    title: "Painéis de ranking",
+    category: "Sistemas",
+    description: "Top Donators, Live Purchases e Top Spenders atualizados com as compras do servidor.",
+  },
+];
 
 /* ─────────────── Sobre ─────────────── */
 export const about = {
