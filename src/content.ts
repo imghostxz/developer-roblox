@@ -46,7 +46,7 @@ export type Project = {
   featured?: boolean;
 };
 
-export const categories = ["Cinemáticas", "Sistemas", "Interfaces", "Mapas", "Studio"] as const;
+export const categories = ["Cinemáticas", "Sistemas", "Interfaces", "Studio"] as const;
 export type Category = (typeof categories)[number];
 
 const m = (id: string) => ({ video: `media/${id}.mp4`, poster: `media/posters/${id}.webp` });
@@ -54,6 +54,10 @@ const m = (id: string) => ({ video: `media/${id}.mp4`, poster: `media/posters/${
 export const projects: Project[] = [
   { id: "cine-rua", ...m("cine-rua"), category: "Cinemáticas", featured: true },
   { id: "cine-gotico", ...m("cine-gotico"), category: "Cinemáticas", featured: true },
+  { id: "cine-memes", ...m("cine-memes"), category: "Cinemáticas", featured: true },
+  { id: "cine-pretobranco", ...m("cine-pretobranco"), category: "Cinemáticas" },
+  { id: "cine-qcore", ...m("cine-qcore"), category: "Cinemáticas" },
+  { id: "cine-femininas", ...m("cine-femininas"), category: "Cinemáticas" },
   { id: "sistema-skin", ...m("sistema-skin"), category: "Sistemas", featured: true },
   { id: "sistema-loja", ...m("sistema-loja"), category: "Sistemas" },
   { id: "ui-view-skin", image: "media/ui-view-skin.webp", category: "Interfaces" },
@@ -62,10 +66,6 @@ export const projects: Project[] = [
   { id: "ui-editor-escalas", image: "media/ui-editor-escalas.webp", category: "Interfaces" },
   { id: "ui-editor-itens", image: "media/ui-editor-itens.webp", category: "Interfaces" },
   { id: "studio-rua", image: "media/studio-rua.webp", category: "Studio" },
-  { id: "memes", ...m("memes"), category: "Mapas" },
-  { id: "pretobranco", ...m("pretobranco"), category: "Mapas" },
-  { id: "qcore", ...m("qcore"), category: "Mapas" },
-  { id: "femininas", ...m("femininas"), category: "Mapas" },
   { id: "sistema-vermelho", image: "media/sistema-vermelho.webp", category: "Interfaces" },
   { id: "sistema-pink", image: "media/sistema-pink.webp", category: "Interfaces" },
   { id: "qcore-interface", image: "media/qcore-interface.webp", category: "Interfaces" },
