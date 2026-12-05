@@ -47,7 +47,7 @@ function Player({ p, onClose }: { p: Project | null; onClose: () => void }) {
     if (!p && d.open) d.close();
   }, [p]);
   return (
-    <dialog ref={ref} className="dialog" onClose={onClose} onClick={(e) => e.target === ref.current && onClose()} aria-label={p?.title}>
+    <dialog ref={ref} className="dialog" onClose={onClose} onClick={(e) => e.target === ref.current && onClose()} aria-label={p?.category}>
       {p && (
         <>
           <div className="dialog-media">
@@ -56,20 +56,16 @@ function Player({ p, onClose }: { p: Project | null; onClose: () => void }) {
             ) : p.youtube ? (
               <iframe
                 src={`https://www.youtube-nocookie.com/embed/${p.youtube}?autoplay=1&rel=0`}
-                title={p.title}
+                title={p.category}
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                 allowFullScreen
               />
             ) : p.image ? (
-              <img src={asset(p.image)} alt={p.title} className="dialog-image" />
+              <img src={asset(p.image)} alt={p.category} className="dialog-image" />
             ) : null}
           </div>
           <div className="dialog-body">
-            <div>
-              <p className="tag">{p.category}</p>
-              <h3 className="h3" style={{ marginTop: 6 }}>{p.title}</h3>
-              <p style={{ marginTop: 8, maxWidth: "42rem", fontSize: 15 }}>{p.description}</p>
-            </div>
+            <p className="tag">{p.category}</p>
             <button type="button" className="btn btn-ghost" onClick={onClose} style={{ height: 42 }}>
               Fechar
             </button>
@@ -130,26 +126,20 @@ export function Projects() {
         ) : (
           <>
             {feat && (
-              <Reveal className="card featured">
-                <button type="button" className="thumb" onClick={() => setOpen(feat)} aria-label={`Assistir ${feat.title}`}>
+              <Reveal className="featured-wide">
+                <button type="button" className="thumb featured-media" onClick={() => setOpen(feat)} aria-label={`Assistir: ${feat.category}`}>
                   <Preview p={feat} />
                   <span className="play"><PlayIcon /></span>
                 </button>
-                <div className="featured-side">
-                  <p className="tag">Em destaque · {feat.category}</p>
-                  <h3 className="h2" style={{ fontSize: 30 }}>{feat.title}</h3>
-                  <p style={{ fontSize: 15 }}>{feat.description}</p>
-                  {featured.length > 1 && (
-                    <div className="featured-list" role="group" aria-label="Escolher projeto em destaque">
-                      {featured.map((p, i) => (
-                        <button key={p.id} type="button" aria-pressed={i === current} onClick={() => setCurrent(i)}>
-                          {p.title}
-                          <span aria-hidden>↗</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                {featured.length > 1 && (
+                  <div className="featured-strip" role="group" aria-label="Escolher vídeo em destaque">
+                    {featured.map((p, i) => (
+                      <button key={p.id} type="button" aria-pressed={i === current} aria-label={`Destaque ${i + 1}`} onClick={() => setCurrent(i)}>
+                        {thumbOf(p) && <img src={thumbOf(p)} alt="" loading="lazy" />}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </Reveal>
             )}
 
@@ -171,7 +161,7 @@ export function Projects() {
                   type="button"
                   className="card card-hover pcard"
                   onClick={() => setOpen(p)}
-                  aria-label={`${p.image ? "Ver" : "Assistir"} ${p.title}`}
+                  aria-label={`${p.image ? "Ver" : "Assistir"}: ${p.category}`}
                   onPointerEnter={(e) => {
                     if (e.pointerType !== "mouse") return;
                     e.currentTarget.querySelector("video")?.play().catch(() => {});
@@ -188,12 +178,8 @@ export function Projects() {
                     {thumbOf(p) && <img src={thumbOf(p)} alt="" loading="lazy" />}
                     {/* Hover preview (mouse only): muted, loads nothing until hovered */}
                     {p.video && <video className="hover-preview" src={asset(p.video)} muted loop playsInline preload="none" aria-hidden />}
+                    <span className="thumb-tag">{p.category}</span>
                     <span className="play">{p.image ? <ExpandIcon /> : <PlayIcon />}</span>
-                  </div>
-                  <div className="pcard-body">
-                    <p className="tag">{p.category}</p>
-                    <h3 className="h3" style={{ marginTop: 6 }}>{p.title}</h3>
-                    <p style={{ marginTop: 8, fontSize: 14 }}>{p.description}</p>
                   </div>
                 </button>
               ))}
