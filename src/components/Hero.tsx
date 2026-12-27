@@ -1,121 +1,118 @@
 import { useEffect, useRef, useState } from "react";
-import { site } from "../content";
-import { highlight } from "./Code";
-import { RobloxLogo3D } from "./RobloxLogo3D";
+import { projects, site } from "../content";
+import { asset, prefersReducedMotion, stillOf, thumbOf, type OpenViewer } from "../lib/media";
+import { Icon } from "./Icon";
 
-const CODE = `--!strict
-local Players = game:GetService("Players")
+const scenes = projects.filter((p) => p.featured && p.preview);
 
-local Developer = {
-  role = "Roblox Programmer",
-  stack = { "Luau", "Rojo", "TypeScript" },
-  focus = { "gameplay", "UI", "server" },
+/** Moving scenes are off by default for reduced motion and data saver; the button still plays them. */
+function autoplayAllowed() {
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  return !prefersReducedMotion() && !saveData;
 }
 
-function Developer.build(idea: string)
-  return Studio:ship(idea, { secure = true })
-end`;
+/** The first screen is the work itself: a cinematic behind the title, with the other maps one tap away. */
+export function Hero({ onOpen, paused }: { onOpen: OpenViewer; paused: boolean }) {
+  const [current, setCurrent] = useState(0);
+  const [seen, setSeen] = useState<number[]>([0]);
+  const [playing, setPlaying] = useState(autoplayAllowed);
+  const [ready, setReady] = useState(false); // page loaded: only now the video may use the network
+  const [visible, setVisible] = useState(true);
+  const root = useRef<HTMLElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const scene = scenes[current];
 
-export function Hero() {
-  const stage = useRef<HTMLDivElement>(null);
-  const hero = useRef<HTMLElement>(null);
-  const [typed, setTyped] = useState(0);
-
-  // Typing effect (once). Reduced motion shows the full snippet immediately.
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setTyped(CODE.length);
-      return;
-    }
-    let i = 0;
-    let id = 0;
-    const start = window.setTimeout(function tick() {
-      i += CODE[i] === " " ? 2 : 1;
-      setTyped(Math.min(i, CODE.length));
-      if (i < CODE.length) id = window.setTimeout(tick, CODE[i - 1] === "\n" ? 90 : 22);
-    }, 700);
+    const go = () => setReady(true);
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
+    if (root.current) io.observe(root.current);
     return () => {
-      clearTimeout(start);
-      clearTimeout(id);
+      window.removeEventListener("load", go);
+      io.disconnect();
     };
   }, []);
 
-  // Depth: tilt the stage and move the spotlight with the pointer (mouse only).
-  function onMove(e: React.PointerEvent) {
-    if (e.pointerType !== "mouse") return;
-    const h = hero.current;
-    if (!h) return;
-    const r = h.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    const y = (e.clientY - r.top) / r.height;
-    h.style.setProperty("--mx", `${x * 100}%`);
-    h.style.setProperty("--my", `${y * 100}%`);
-    stage.current?.style.setProperty("--ry", `${(x - 0.5) * 10}deg`);
-    stage.current?.style.setProperty("--rx", `${(0.5 - y) * 8}deg`);
+  const run = playing && visible && !paused;
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    if (run) v.play().catch(() => {});
+    else v.pause();
+  }, [run, ready, current]);
+
+  function pick(i: number) {
+    setCurrent(i);
+    setSeen((s) => (s.includes(i) ? s : [...s, i]));
   }
 
   return (
-    <section id="inicio" ref={hero} className="hero" onPointerMove={onMove}>
-      <div className="hero-bg" aria-hidden />
-      <div className="hero-grid" aria-hidden />
-      <div className="hero-spot" aria-hidden />
+    <section id="inicio" ref={root} className="hero">
+      <div className="hero-media" aria-hidden>
+        {scenes.map(
+          (s, i) =>
+            seen.includes(i) && (
+              <div key={s.id} className="hero-scene" data-on={i === current}>
+                <img src={stillOf(s)} alt="" width={1280} height={720} fetchPriority={i === 0 ? "high" : undefined} />
+                {i === current && ready && (
+                  <video
+                    ref={video}
+                    src={asset(s.preview)}
+                    muted
+                    loop
+                    playsInline
+                    preload={playing ? "auto" : "none"}
+                    onPlaying={(e) => e.currentTarget.setAttribute("data-live", "")}
+                  />
+                )}
+              </div>
+            ),
+        )}
+      </div>
 
-      <div className="shell hero-row">
-        <div>
-          <div className="profile enter" style={{ "--d": "0ms" } as React.CSSProperties}>
-            <span className="avatar">
-              <img src={`${import.meta.env.BASE_URL}${site.avatar}`} alt={`Foto de perfil de ${site.handle}`} width={76} height={76} />
-            </span>
-            <span>
-              <span className="profile-name">@{site.handle}</span>
-              <span className="profile-role">{site.role}</span>
-            </span>
-          </div>
-          <h1 className="h1 enter" style={{ "--d": "90ms", marginTop: 28 } as React.CSSProperties}>
-            Developer <span className="accent">Roblox</span>
-          </h1>
-          <p className="lead enter" style={{ "--d": "200ms", marginTop: 24 } as React.CSSProperties}>
-            {site.tagline}
-          </p>
-          <div className="hero-actions enter" style={{ "--d": "280ms" } as React.CSSProperties}>
-            <a
-              href="#projetos"
-              className="btn btn-primary"
-              onPointerEnter={() => hero.current?.setAttribute("data-boost", "")}
-              onPointerLeave={() => hero.current?.removeAttribute("data-boost")}
-              onFocus={() => hero.current?.setAttribute("data-boost", "")}
-              onBlur={() => hero.current?.removeAttribute("data-boost")}
-            >
-              Ver projetos
-            </a>
-            <a href="#contato" className="btn btn-ghost">
-              Vamos conversar
-            </a>
-          </div>
+      <div className="shell hero-body">
+        <div className="profile enter">
+          <img src={asset(site.avatar)} alt="" width={44} height={44} />
+          <span>
+            <span className="profile-name">@{site.handle}</span>
+            <span className="profile-role">{site.role}</span>
+          </span>
+        </div>
+        <h1 className="h1 enter enter-lead">
+          Developer <span className="accent">Roblox</span>
+        </h1>
+        <p className="lead enter enter-2">{site.tagline}</p>
+        <div className="hero-actions enter enter-3">
+          <a href="#projetos" className="btn btn-primary">Ver projetos</a>
+          <a href="#contato" className="btn btn-ghost">Vamos conversar</a>
         </div>
 
-        <div className="stage enter" style={{ "--d": "250ms" } as React.CSSProperties} aria-hidden>
-          <div className="stage-inner" ref={stage}>
-            <RobloxLogo3D />
-            <div className="code">
-              <div className="code-bar">
-                <span className="code-dots">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span>Developer.luau</span>
-                <span>Luau</span>
+        {scene && (
+          <div className="scenes enter enter-4">
+            <div className="scenes-head">
+              <p>
+                Na tela: <strong>{scene.title}</strong>
+              </p>
+              <div className="scenes-tools">
+                <button type="button" className="icon-btn" aria-label={playing ? "Pausar vídeo de fundo" : "Reproduzir vídeo de fundo"} onClick={() => setPlaying((p) => !p)}>
+                  <Icon name={playing ? "pause" : "play"} size={18} />
+                </button>
+                <button type="button" className="icon-btn" aria-label={`Assistir ${scene.title} em tela cheia`} onClick={() => onOpen(scenes, scene.id)}>
+                  <Icon name="expand" size={18} />
+                </button>
               </div>
-              <pre>
-                <code>
-                  {highlight(CODE.slice(0, typed))}
-                  <span className="caret" />
-                </code>
-              </pre>
+            </div>
+            <div className="scenes-list" role="group" aria-label="Escolher a cena de fundo">
+              {scenes.map((s, i) => (
+                <button key={s.id} type="button" aria-pressed={i === current} onClick={() => pick(i)}>
+                  <img src={thumbOf(s)} alt="" width={96} height={54} />
+                  <span>{s.title}</span>
+                </button>
+              ))}
             </div>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

@@ -13,13 +13,20 @@ npm run dev
 
 Todo o conteúdo fica em `src/content.ts`: título, descrição, Discord/e-mail/links, projetos, sobre, serviços, stack e FAQ.
 
-### Adicionar vídeos
+### Adicionar vídeos e prints
 
-1. Coloque o vídeo em `public/media/` e a capa em `public/media/posters/`.
-2. Adicione o projeto na lista `projects` de `src/content.ts` (há exemplos comentados).
-   Use `featured: true` nos que devem aparecer no destaque. YouTube também funciona (`youtube: "ID"`).
+1. Vídeo: `public/media/<id>.mp4` e a capa em `public/media/posters/<id>.webp`. Print: `public/media/<id>.webp`.
+2. Rode `node scripts/midia.mjs` (precisa do ffmpeg). Ele cria a miniatura e a prévia leve que faltarem.
+3. Adicione uma linha na lista `projects` de `src/content.ts` (há exemplos comentados).
+   - `featured: true`: aparece na abertura do site (só vídeos).
+   - `wide: true`: abre a seção em largura total.
+   - `map: "floresta"`: entra no álbum desse mapa; os álbuns ficam na lista `maps`.
+   - YouTube também funciona: `youtube: "ID"`.
 
-Enquanto a lista estiver vazia, a seção mostra "Demonstrações a caminho".
+## Segurança
+
+`public/_headers` define os cabeçalhos usados pela Cloudflare, incluindo uma Content-Security-Policy restrita.
+Para usar um script, fonte ou imagem de outro domínio, é preciso liberar o domínio ali.
 
 ## Publicar no GitHub Pages
 
@@ -28,4 +35,4 @@ Enquanto a lista estiver vazia, a seção mostra "Demonstrações a caminho".
 3. A cada push, o workflow `.github/workflows/deploy.yml` gera e publica o site.
 Site publicado: https://imghostxz.github.io/developer-roblox/
 
-A imagem de prévia é gerada a partir de `scripts/og.html` (abra no Chrome e tire um print de 1200×630, ou peça para regenerar).
+A imagem de prévia é gerada a partir de `scripts/og.html` (abra no Chrome e tire um print de 1200×630).

@@ -20,77 +20,119 @@ export const site = {
 };
 
 /* ─────────────── Projetos ───────────────
-   Adicione um item por vídeo. O arquivo vai em public/media/ (ex.: public/media/pesca.mp4)
-   e a capa em public/media/posters/ (ex.: pesca.webp). Também aceita YouTube.
+   Uma linha por item. Arquivos em public/media/:
+     vídeo  → public/media/pesca.mp4 + capa em public/media/posters/pesca.webp
+     print  → public/media/loja.webp
+   Depois rode `node scripts/midia.mjs` para gerar a miniatura e a prévia leve.
 
-   Exemplo:
-   {
-     id: "pesca",
-     title: "Sistema de pesca",
-     category: "Gameplay",
-     description: "Progressão de níveis, peixes raros e varas com atributos diferentes.",
-     video: "media/pesca.mp4",
-     poster: "media/posters/pesca.webp",
-     featured: true,
-   },
-   { id: "loja", title: "Loja e inventário", category: "Interfaces",
-     description: "...", youtube: "ID_DO_VIDEO" },
+   Exemplos:
+   { id: "pesca", title: "Sistema de pesca", ...video("pesca"), category: "Sistemas" },
+   { id: "loja", title: "Loja", ...print("loja"), category: "Interfaces" },
+   { id: "demo", title: "Demonstração", youtube: "ID_DO_VIDEO", category: "Sistemas" },
+
+   featured: true → aparece na abertura do site (só vídeos).
+   wide: true     → abre a seção dele em largura total.
+   map: "id"      → entra no álbum desse mapa (lista `maps`, logo abaixo).
 */
 export type Project = {
   id: string;
+  title: string;
   category: Category;
   video?: string;
   youtube?: string;
   image?: string; // print estático (sem vídeo)
-  poster?: string;
+  poster?: string; // capa do vídeo
+  thumb?: string; // miniatura leve; sem ela, usa a capa ou o print
+  preview?: string; // prévia curta e muda; sem ela, não há prévia
   featured?: boolean;
+  wide?: boolean;
+  map?: MapId;
 };
 
 export const categories = ["Cinemáticas", "Mapas", "Sistemas", "Interfaces", "Studio"] as const;
 export type Category = (typeof categories)[number];
 
-const m = (id: string) => ({ video: `media/${id}.mp4`, poster: `media/posters/${id}.webp` });
+const video = (id: string) => ({
+  video: `media/${id}.mp4`,
+  poster: `media/posters/${id}.webp`,
+  thumb: `media/thumbs/${id}.webp`,
+  preview: `media/previews/${id}.mp4`,
+});
+const print = (id: string) => ({ image: `media/${id}.webp`, thumb: `media/thumbs/${id}.webp` });
+
+/* Álbuns de mapas. `covers`: três ids, da frente para o fundo. */
+export type MapId = "floresta" | "gotico" | "pastel";
+export const maps: { id: MapId; title: string; text: string; covers: string[] }[] = [
+  {
+    id: "floresta",
+    title: "Floresta à noite",
+    text: "Rua, praça e coreto entre pinheiros, com neblina e luz de postes.",
+    covers: ["mapa-08", "mapa-02", "mapa-09"],
+  },
+  {
+    id: "gotico",
+    title: "Gótico vermelho",
+    text: "Arcos, piso treliçado e árvores claras sob um céu vermelho.",
+    covers: ["mapa-14", "mapa-15", "mapa-17"],
+  },
+  {
+    id: "pastel",
+    title: "Rosa pastel",
+    text: "Palco, colunas e caminho iluminado em tons de rosa e lilás.",
+    covers: ["mapa-22", "mapa-19", "mapa-20"],
+  },
+];
 
 export const projects: Project[] = [
-  { id: "cine-noturno", ...m("cine-noturno"), category: "Cinemáticas", featured: true },
-  { id: "cine-rua", ...m("cine-rua"), category: "Cinemáticas", featured: true },
-  { id: "cine-gotico", ...m("cine-gotico"), category: "Cinemáticas", featured: true },
-  { id: "cine-memes", ...m("cine-memes"), category: "Cinemáticas", featured: true },
-  { id: "cine-pretobranco", ...m("cine-pretobranco"), category: "Cinemáticas" },
-  { id: "cine-qcore", ...m("cine-qcore"), category: "Cinemáticas" },
-  { id: "cine-femininas", ...m("cine-femininas"), category: "Cinemáticas" },
-  { id: "mapa-02", image: "media/mapa-02.webp", category: "Mapas" },
-  { id: "mapa-03", image: "media/mapa-03.webp", category: "Mapas" },
-  { id: "mapa-06", image: "media/mapa-06.webp", category: "Mapas" },
-  { id: "mapa-07", image: "media/mapa-07.webp", category: "Mapas" },
-  { id: "mapa-08", image: "media/mapa-08.webp", category: "Mapas" },
-  { id: "mapa-09", image: "media/mapa-09.webp", category: "Mapas" },
-  { id: "mapa-10", image: "media/mapa-10.webp", category: "Mapas" },
-  { id: "mapa-12", image: "media/mapa-12.webp", category: "Mapas" },
-  { id: "mapa-13", image: "media/mapa-13.webp", category: "Mapas" },
-  { id: "mapa-14", image: "media/mapa-14.webp", category: "Mapas" },
-  { id: "mapa-15", image: "media/mapa-15.webp", category: "Mapas" },
-  { id: "mapa-16", image: "media/mapa-16.webp", category: "Mapas" },
-  { id: "mapa-17", image: "media/mapa-17.webp", category: "Mapas" },
-  { id: "mapa-18", image: "media/mapa-18.webp", category: "Mapas" },
-  { id: "mapa-19", image: "media/mapa-19.webp", category: "Mapas" },
-  { id: "mapa-20", image: "media/mapa-20.webp", category: "Mapas" },
-  { id: "mapa-21", image: "media/mapa-21.webp", category: "Mapas" },
-  { id: "mapa-22", image: "media/mapa-22.webp", category: "Mapas" },
-  { id: "mapa-23", image: "media/mapa-23.webp", category: "Mapas" },
-  { id: "sistema-skin", ...m("sistema-skin"), category: "Sistemas", featured: true },
-  { id: "sistema-loja", ...m("sistema-loja"), category: "Sistemas" },
-  { id: "ui-view-skin", image: "media/ui-view-skin.webp", category: "Interfaces" },
-  { id: "ui-loja", image: "media/ui-loja.webp", category: "Interfaces" },
-  { id: "ui-editor-cores", image: "media/ui-editor-cores.webp", category: "Interfaces" },
-  { id: "ui-editor-escalas", image: "media/ui-editor-escalas.webp", category: "Interfaces" },
-  { id: "ui-editor-itens", image: "media/ui-editor-itens.webp", category: "Interfaces" },
-  { id: "studio-rua", image: "media/studio-rua.webp", category: "Studio" },
-  { id: "sistema-vermelho", image: "media/sistema-vermelho.webp", category: "Interfaces" },
-  { id: "sistema-pink", image: "media/sistema-pink.webp", category: "Interfaces" },
-  { id: "qcore-interface", image: "media/qcore-interface.webp", category: "Interfaces" },
-  { id: "memes-interface", image: "media/memes-interface.webp", category: "Sistemas" },
+  { id: "cine-rua", title: "Cidade à noite", ...video("cine-rua"), category: "Cinemáticas", featured: true },
+  { id: "cine-gotico", title: "Gótico vermelho", ...video("cine-gotico"), category: "Cinemáticas", featured: true, wide: true, map: "gotico" },
+  { id: "cine-noturno", title: "Floresta à noite", ...video("cine-noturno"), category: "Cinemáticas", featured: true, map: "floresta" },
+  { id: "cine-memes", title: "Avenida dourada", ...video("cine-memes"), category: "Cinemáticas", featured: true },
+  { id: "cine-pretobranco", title: "Preto e branco", ...video("cine-pretobranco"), category: "Cinemáticas" },
+  { id: "cine-qcore", title: "Garagem amarela", ...video("cine-qcore"), category: "Cinemáticas" },
+  { id: "cine-femininas", title: "Garagem neon", ...video("cine-femininas"), category: "Cinemáticas" },
+  { id: "mapa-08", title: "Rua até o coreto", ...print("mapa-08"), category: "Mapas", map: "floresta" },
+  { id: "mapa-02", title: "Praça com a árvore", ...print("mapa-02"), category: "Mapas", map: "floresta" },
+  { id: "mapa-09", title: "Cruzamento", ...print("mapa-09"), category: "Mapas", map: "floresta" },
+  { id: "mapa-03", title: "Carro antigo na praça", ...print("mapa-03"), category: "Mapas", map: "floresta" },
+  { id: "mapa-06", title: "Faixas de pedestre", ...print("mapa-06"), category: "Mapas", map: "floresta" },
+  { id: "mapa-10", title: "Coreto de pedra", ...print("mapa-10"), category: "Mapas", map: "floresta" },
+  { id: "mapa-07", title: "Rua na neblina", ...print("mapa-07"), category: "Mapas", map: "floresta" },
+  { id: "mapa-12", title: "Vista aérea", ...print("mapa-12"), category: "Mapas", map: "floresta" },
+  { id: "mapa-13", title: "Planta do mapa", ...print("mapa-13"), category: "Mapas", map: "floresta" },
+  { id: "mapa-14", title: "Caminho central", ...print("mapa-14"), category: "Mapas", map: "gotico" },
+  { id: "mapa-15", title: "Vista aérea", ...print("mapa-15"), category: "Mapas", map: "gotico" },
+  { id: "mapa-17", title: "Postes e arcos", ...print("mapa-17"), category: "Mapas", map: "gotico" },
+  { id: "mapa-16", title: "Avenida de árvores", ...print("mapa-16"), category: "Mapas", map: "gotico" },
+  { id: "mapa-18", title: "Caminho com a interface", ...print("mapa-18"), category: "Mapas", map: "gotico" },
+  { id: "mapa-22", title: "Entrada entre colunas", ...print("mapa-22"), category: "Mapas", map: "pastel" },
+  { id: "mapa-19", title: "Palco central", ...print("mapa-19"), category: "Mapas", map: "pastel" },
+  { id: "mapa-20", title: "Avenida de colunas", ...print("mapa-20"), category: "Mapas", map: "pastel" },
+  { id: "mapa-23", title: "Vista frontal", ...print("mapa-23"), category: "Mapas", map: "pastel" },
+  { id: "mapa-21", title: "Vista aérea", ...print("mapa-21"), category: "Mapas", map: "pastel" },
+  { id: "sistema-skin", title: "Visualizador de skins", ...video("sistema-skin"), category: "Sistemas" },
+  { id: "sistema-loja", title: "Loja e editor de avatar", ...video("sistema-loja"), category: "Sistemas" },
+  { id: "memes-interface", title: "Placares e menu dourado", ...print("memes-interface"), category: "Sistemas" },
+  { id: "ui-view-skin", title: "Detalhes da skin", ...print("ui-view-skin"), category: "Interfaces" },
+  { id: "ui-loja", title: "Loja de roupas", ...print("ui-loja"), category: "Interfaces" },
+  { id: "ui-editor-cores", title: "Editor de avatar: cores", ...print("ui-editor-cores"), category: "Interfaces" },
+  { id: "ui-editor-escalas", title: "Editor de avatar: escalas", ...print("ui-editor-escalas"), category: "Interfaces" },
+  { id: "ui-editor-itens", title: "Editor de avatar: itens", ...print("ui-editor-itens"), category: "Interfaces" },
+  { id: "qcore-interface", title: "Menu escuro", ...print("qcore-interface"), category: "Interfaces" },
+  { id: "sistema-vermelho", title: "Menu vermelho", ...print("sistema-vermelho"), category: "Interfaces" },
+  { id: "sistema-pink", title: "Menu rosa", ...print("sistema-pink"), category: "Interfaces" },
+  { id: "studio-rua", title: "Cena no Roblox Studio", ...print("studio-rua"), category: "Studio" },
 ];
+
+/* ─────────────── Ghostly (produto próprio) ─────────────── */
+export const ghostly = {
+  title: "Produto\u00a0próprio: Ghostly",
+  text: "Seu avatar do Roblox, seus links e sua música em uma página só, com um endereço seu.",
+  facts: ["Endereço próprio: myghostly.com/seunome", "Entrada com o Discord", "Grátis, sem cartão"],
+  url: "https://myghostly.com/",
+  profile: "https://myghostly.com/ghostdev/solo",
+  image: "media/ghostly.webp",
+};
 
 /* ─────────────── Sobre ─────────────── */
 export const about = {

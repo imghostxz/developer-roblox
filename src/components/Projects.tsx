@@ -1,190 +1,178 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { categories, projects, type Category, type Project } from "../content";
+import { useState } from "react";
+import { categories, maps, projects, type Category, type Project } from "../content";
+import { asset, isVideo, prefersReducedMotion, thumbOf, type OpenViewer } from "../lib/media";
+import { Icon } from "./Icon";
 import { Reveal } from "./Reveal";
 
-const asset = (p?: string) => (p ? `${import.meta.env.BASE_URL}${p}` : undefined);
-const thumbOf = (p: Project) =>
-  asset(p.poster) ?? asset(p.image) ?? (p.youtube ? `https://i.ytimg.com/vi/${p.youtube}/hqdefault.jpg` : undefined);
+const plural = new Intl.PluralRules("pt-BR");
+const count = (n: number, one: string, many: string) => `${n} ${plural.select(n) === "one" ? one : many}`;
 
-function PlayIcon() {
+function summary(items: Project[]) {
+  const videos = items.filter(isVideo).length;
+  const images = items.length - videos;
+  return [images && count(images, "imagem", "imagens"), videos && count(videos, "vídeo", "vídeos")].filter(Boolean).join(" · ");
+}
+
+const albums = maps
+  .map((m) => {
+    const all = projects.filter((p) => p.map === m.id);
+    // Prints first, so the album opens on its cover; the video closes it.
+    return { ...m, items: [...all.filter((p) => !isVideo(p)), ...all.filter(isVideo)] };
+  })
+  .filter((m) => m.items.length > 0);
+/** Map images that belong to no album still get a tile. */
+const looseMaps = projects.filter((p) => p.category === "Mapas" && !p.map);
+
+function Card({ p, onOpen, wide }: { p: Project; onOpen: () => void; wide?: boolean }) {
+  const [hover, setHover] = useState(false);
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
-      <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-    </svg>
+    <button
+      type="button"
+      className="pcard"
+      data-wide={wide || undefined}
+      onClick={onOpen}
+      onPointerEnter={(e) => e.pointerType === "mouse" && !prefersReducedMotion() && setHover(true)}
+      onPointerLeave={() => setHover(false)}
+    >
+      <span className="thumb">
+        <img src={wide ? asset(p.poster) ?? thumbOf(p) : thumbOf(p)} alt="" loading="lazy" decoding="async" />
+        {/* Mounted only while the mouse is over the card: nothing is downloaded before that. */}
+        {hover && p.preview && <video src={asset(p.preview)} muted loop playsInline autoPlay aria-hidden />}
+        {isVideo(p) && (
+          <span className="play">
+            <Icon name="play" size={16} />
+          </span>
+        )}
+      </span>
+      <span className="pcard-text">
+        <span className="pcard-title">{p.title}</span>
+        <span className="sr-only">, </span>
+        <span className="tag">{isVideo(p) ? "Vídeo" : p.category}</span>
+      </span>
+    </button>
   );
 }
 
-function ExpandIcon() {
+/** `lead`: items marked `wide` come first, at full width. */
+function Grid({ items: source, onOpen, lead }: { items: Project[]; onOpen: OpenViewer; lead?: boolean }) {
+  const items = lead ? [...source.filter((p) => p.wide), ...source.filter((p) => !p.wide)] : source;
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-      <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-    </svg>
+    <div className="grid">
+      {items.map((p) => (
+        <Card key={p.id} p={p} wide={lead && p.wide} onOpen={() => onOpen(items, p.id)} />
+      ))}
+    </div>
   );
 }
 
-/** Muted preview that plays only while visible. */
-function Preview({ p }: { p: Project }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const v = ref.current;
-    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), {
-      threshold: 0.4,
-    });
-    io.observe(v);
-    return () => io.disconnect();
-  }, [p.id]);
-  if (!p.video) return thumbOf(p) ? <img src={thumbOf(p)} alt="" /> : null;
-  return <video ref={ref} key={p.id} src={asset(p.video)} poster={asset(p.poster)} muted loop playsInline preload="metadata" />;
-}
-
-function Player({ p, onClose }: { p: Project | null; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (p && !d.open) d.showModal();
-    if (!p && d.open) d.close();
-  }, [p]);
+/** A map as a stack of prints; the back ones fan out on hover. */
+function Album({ album, onOpen }: { album: (typeof albums)[number]; onOpen: OpenViewer }) {
+  const covers = album.covers.map((id) => album.items.find((p) => p.id === id)).filter((p): p is Project => Boolean(p));
+  const stack = covers.length ? covers : album.items.slice(0, 3);
   return (
-    <dialog ref={ref} className="dialog" onClose={onClose} onClick={(e) => e.target === ref.current && onClose()} aria-label={p?.category}>
-      {p && (
-        <>
-          <div className="dialog-media">
-            {p.video ? (
-              <video src={asset(p.video)} poster={asset(p.poster)} controls autoPlay playsInline />
-            ) : p.youtube ? (
-              <iframe
-                src={`https://www.youtube-nocookie.com/embed/${p.youtube}?autoplay=1&rel=0`}
-                title={p.category}
-                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                allowFullScreen
-              />
-            ) : p.image ? (
-              <img src={asset(p.image)} alt={p.category} className="dialog-image" />
-            ) : null}
-          </div>
-          <div className="dialog-body">
-            <p className="tag">{p.category}</p>
-            <button type="button" className="btn btn-ghost" onClick={onClose} style={{ height: 42 }}>
-              Fechar
-            </button>
-          </div>
-        </>
-      )}
-    </dialog>
+    <button type="button" className="album" onClick={() => onOpen(album.items, stack[0].id)}>
+      <span className="album-stack">
+        {stack.toReversed().map((p) => (
+          <img key={p.id} src={thumbOf(p)} alt="" loading="lazy" decoding="async" />
+        ))}
+      </span>
+      <span className="album-title">{album.title}</span>
+      <span className="album-text">{album.text}</span>
+      <span className="tag">{summary(album.items)}</span>
+    </button>
   );
 }
 
-function Empty() {
+function Block({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
-    <Reveal className="card empty">
-      <svg className="mini-part" viewBox="0 0 64 64" aria-hidden>
-        <defs>
-          <linearGradient id="ep" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#3D5AFE" />
-            <stop offset="1" stopColor="#00c6e6" />
-          </linearGradient>
-        </defs>
-        <path d="M32 6 54 18v28L32 58 10 46V18Z" fill="none" stroke="url(#ep)" strokeWidth="3" strokeLinejoin="round" />
-        <path d="M32 30 54 18M32 30v28M32 30 10 18" stroke="url(#ep)" strokeWidth="3" strokeLinejoin="round" opacity=".6" />
-      </svg>
-      <h3 className="h3">Demonstrações a caminho</h3>
-      <p>Os vídeos dos sistemas estão sendo preparados e vão aparecer aqui em breve. Enquanto isso, me chame para conversar sobre o seu projeto.</p>
-      <a href="#contato" className="btn btn-ghost">Falar sobre um projeto</a>
-    </Reveal>
+    <div className="block">
+      <div className="block-head">
+        <h3 className="h3">{title}</h3>
+        {note && <span className="tag">{note}</span>}
+      </div>
+      {children}
+    </div>
   );
 }
 
-export function Projects() {
+export function Projects({ onOpen }: { onOpen: OpenViewer }) {
   const [filter, setFilter] = useState<Category | "Todos">("Todos");
-  const [open, setOpen] = useState<Project | null>(null);
-  const featured = useMemo(() => {
-    const f = projects.filter((p) => p.featured);
-    return f.length ? f : projects.slice(0, 1);
-  }, []);
-  const [current, setCurrent] = useState(0);
-  const feat = featured[current];
-
-  const used = categories.filter((c) => projects.some((p) => p.category === c));
-  const shown = filter === "Todos" ? projects : projects.filter((p) => p.category === filter);
+  const by = (...c: Category[]) => projects.filter((p) => c.includes(p.category));
+  const used = categories.filter((c) => by(c).length > 0);
+  const films = by("Cinemáticas");
+  const rest = by("Sistemas", "Interfaces", "Studio");
 
   return (
     <section id="projetos" className="section">
       <div className="shell">
         <div className="section-head">
-          <div>
-            <p className="eyebrow">Portfólio</p>
-            <h2 className="h2" style={{ marginTop: 16 }}>
-              Sistemas em funcionamento
-            </h2>
-          </div>
+          <h2 className="h2">Mapas, cinemáticas e sistemas</h2>
+          <p className="lead">Prints e gravações dos mapas, sistemas e telas. Toque em qualquer item para ampliar.</p>
         </div>
 
         {projects.length === 0 ? (
-          <Empty />
+          <div className="card empty">
+            <h3 className="h3">Demonstrações a caminho</h3>
+            <p>Os vídeos dos sistemas estão sendo preparados. Enquanto isso, me chame para conversar sobre o seu projeto.</p>
+            <a href="#contato" className="btn btn-ghost">Falar sobre um projeto</a>
+          </div>
         ) : (
           <>
-            {feat && (
-              <Reveal className="featured-wide">
-                <button type="button" className="thumb featured-media" onClick={() => setOpen(feat)} aria-label={`Assistir: ${feat.category}`}>
-                  <Preview p={feat} />
-                  <span className="play"><PlayIcon /></span>
-                </button>
-                {featured.length > 1 && (
-                  <div className="featured-strip" role="group" aria-label="Escolher vídeo em destaque">
-                    {featured.map((p, i) => (
-                      <button key={p.id} type="button" aria-pressed={i === current} aria-label={`Destaque ${i + 1}`} onClick={() => setCurrent(i)}>
-                        {thumbOf(p) && <img src={thumbOf(p)} alt="" loading="lazy" />}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </Reveal>
-            )}
-
             {used.length > 1 && (
               <div className="filters" role="group" aria-label="Filtrar projetos">
                 {(["Todos", ...used] as const).map((c) => (
                   <button key={c} type="button" className="chip" aria-pressed={filter === c} onClick={() => setFilter(c)}>
                     {c}
-                    {c === "Todos" && <sup>{projects.length}</sup>}
+                    <span className="num">{c === "Todos" ? projects.length : by(c).length}</span>
                   </button>
                 ))}
               </div>
             )}
 
-            <div className="grid grid-3">
-              {shown.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className="card card-hover pcard"
-                  onClick={() => setOpen(p)}
-                  aria-label={`${p.image ? "Ver" : "Assistir"}: ${p.category}`}
-                  onPointerEnter={(e) => {
-                    if (e.pointerType !== "mouse") return;
-                    e.currentTarget.querySelector("video")?.play().catch(() => {});
-                  }}
-                  onPointerLeave={(e) => {
-                    const v = e.currentTarget.querySelector("video");
-                    if (v) {
-                      v.pause();
-                      v.currentTime = 0;
-                    }
-                  }}
-                >
-                  <div className="thumb">
-                    {thumbOf(p) && <img src={thumbOf(p)} alt="" loading="lazy" />}
-                    {/* Hover preview (mouse only): muted, loads nothing until hovered */}
-                    {p.video && <video className="hover-preview" src={asset(p.video)} muted loop playsInline preload="none" aria-hidden />}
-                    <span className="thumb-tag">{p.category}</span>
-                    <span className="play">{p.image ? <ExpandIcon /> : <PlayIcon />}</span>
-                  </div>
-                </button>
-              ))}
+            {/* key: the new view fades in as one piece */}
+            <div key={filter} className="view">
+              {filter === "Todos" ? (
+                <>
+                  {albums.length > 0 && (
+                    <Block title="Mapas">
+                      <Reveal className="albums">
+                        {albums.map((a) => (
+                          <Album key={a.id} album={a} onOpen={onOpen} />
+                        ))}
+                      </Reveal>
+                    </Block>
+                  )}
+                  {looseMaps.length > 0 && <Grid items={looseMaps} onOpen={onOpen} />}
+                  {films.length > 0 && (
+                    <Block title="Cinemáticas" note={summary(films)}>
+                      <Grid items={films} onOpen={onOpen} lead />
+                    </Block>
+                  )}
+                  {rest.length > 0 && (
+                    <Block title="Sistemas e interfaces" note={summary(rest)}>
+                      <Grid items={rest} onOpen={onOpen} />
+                    </Block>
+                  )}
+                </>
+              ) : filter === "Mapas" ? (
+                <>
+                  {albums.map((a) => {
+                    const prints = a.items.filter((p) => p.category === "Mapas");
+                    return (
+                      <Block key={a.id} title={a.title} note={summary(prints)}>
+                        <Grid items={prints} onOpen={onOpen} />
+                      </Block>
+                    );
+                  })}
+                  {looseMaps.length > 0 && <Grid items={looseMaps} onOpen={onOpen} />}
+                </>
+              ) : (
+                <Grid items={by(filter)} onOpen={onOpen} lead={filter === "Cinemáticas"} />
+              )}
             </div>
-            <Player p={open} onClose={() => setOpen(null)} />
+            <p className="sr-only" aria-live="polite">
+              {filter === "Todos" ? "" : `${filter}: ${summary(by(filter))}`}
+            </p>
           </>
         )}
       </div>

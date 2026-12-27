@@ -1,22 +1,28 @@
+import { useEffect, useRef } from "react";
 import { brandPaths } from "../lib/brand-paths";
 
-const LAYERS = 14;
+const LAYERS = 12;
 
-/**
- * The Roblox mark as a solid 3D object: the same glyph stacked in depth
- * (back layers darker), turning slowly and floating. Pure CSS transforms.
- */
+/** The Roblox mark as a solid 3D object: the same glyph stacked in depth. Turns only while on screen. */
 export function RobloxLogo3D() {
+  const ref = useRef<HTMLDivElement>(null);
   const d = brandPaths.roblox.path;
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => el.toggleAttribute("data-run", e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <div className="rbx-wrap" aria-hidden>
-      <div className="rbx-tilt">
+    <div ref={ref} className="rbx-wrap" aria-hidden>
       <div className="rbx">
         {Array.from({ length: LAYERS }, (_, i) => {
           const front = i === LAYERS - 1;
-          const z = i - (LAYERS - 1) / 2;
           return (
-            <svg key={i} viewBox="0 0 24 24" className="rbx-layer" style={{ transform: `translateZ(${z * 1.6}px)` }}>
+            <svg key={i} viewBox="0 0 24 24" className="rbx-layer" style={{ transform: `translateZ(${(i - (LAYERS - 1) / 2) * 1.4}px)` }}>
               {front && (
                 <defs>
                   <linearGradient id="rbx-face" x1="0" y1="0" x2="1" y2="1">
@@ -31,8 +37,6 @@ export function RobloxLogo3D() {
           );
         })}
       </div>
-      </div>
-      <div className="rbx-glow" />
     </div>
   );
 }

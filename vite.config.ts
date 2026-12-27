@@ -6,4 +6,6 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: './',
   plugins: [react()],
+  // No data: URIs, so the Content-Security-Policy in public/_headers can stay strict.
+  build: { assetsInlineLimit: 0 },
 })

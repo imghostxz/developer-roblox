@@ -1,17 +1,15 @@
-import { useState } from "react";
-import { about, codeExamples, faq, serviceGroups, site, stack } from "../content";
+import { useRef, useState } from "react";
+import { about, codeExamples, faq, ghostly, serviceGroups, site, stack } from "../content";
 import { BrandGlyph, BrandTile } from "./Brand";
 import { highlight } from "./Code";
 import { Icon } from "./Icon";
 import { Reveal } from "./Reveal";
+import { RobloxLogo3D } from "./RobloxLogo3D";
 
-function Head({ eyebrow, title, lead }: { eyebrow: string; title: string; lead?: string }) {
+function Head({ title, lead }: { title: string; lead?: string }) {
   return (
     <div className="section-head">
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h2 className="h2" style={{ marginTop: 16 }}>{title}</h2>
-      </div>
+      <h2 className="h2">{title}</h2>
       {lead && <p className="lead">{lead}</p>}
     </div>
   );
@@ -40,6 +38,8 @@ function CodeShowcase() {
             key={c.id}
             type="button"
             role="tab"
+            id={`tab-${c.id}`}
+            aria-controls="code-panel"
             aria-selected={c.id === active}
             tabIndex={c.id === active ? 0 : -1}
             onClick={() => setActive(c.id)}
@@ -48,7 +48,7 @@ function CodeShowcase() {
           </button>
         ))}
       </div>
-      <div className="showcase-body" role="tabpanel" aria-label={ex.label}>
+      <div id="code-panel" className="showcase-body" role="tabpanel" aria-labelledby={`tab-${ex.id}`}>
         <div className="code-bar">
           <span className="code-dots">
             <i />
@@ -70,7 +70,7 @@ function CodeShowcase() {
               ))}
             </tbody>
           </table>
-          <pre className="showcase-code">
+          <pre className="showcase-code" tabIndex={0} aria-label={`Código de ${ex.file}`}>
             <code>{highlight(ex.code, ex.lang)}</code>
           </pre>
         </div>
@@ -85,15 +85,17 @@ export function About() {
       <div className="shell">
         <div className="about">
           <div>
-            <p className="eyebrow">Sobre</p>
-            <h2 className="h2" style={{ marginTop: 16 }}>{about.title}</h2>
-            <div style={{ marginTop: 26 }}>
+            <h2 className="h2">{about.title}</h2>
+            <div className="about-text">
               {about.paragraphs.map((p) => (
                 <p key={p} className="lead">{p}</p>
               ))}
             </div>
           </div>
-          <CodeShowcase />
+          <div>
+            <CodeShowcase />
+            <p className="caption">Trechos ilustrativos do estilo de código.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -105,7 +107,6 @@ export function Services() {
     <section id="servicos" className="section section-band">
       <div className="shell">
         <Head
-          eyebrow="Serviços"
           title="O que eu desenvolvo"
           lead="Sistemas novos ou a revisão do que já existe no seu jogo, com escopo e prazo combinados antes de começar."
         />
@@ -138,7 +139,7 @@ export function Stack() {
   return (
     <section id="stack" className="section">
       <div className="shell">
-        <Head eyebrow="Stack" title="Ferramentas do dia a dia" />
+        <Head title="Ferramentas do dia a dia" />
         <div className="stack">
           {stack.map((g) => (
             <div key={g.group} className="card">
@@ -169,8 +170,8 @@ export function Stack() {
 export function Faq() {
   return (
     <section id="faq" className="section">
-      <div className="shell">
-        <Head eyebrow="FAQ" title="Antes de começarmos" lead="Prazos, pagamento e acompanhamento." />
+      <div className="shell faq-layout">
+        <Head title="Antes de começarmos" lead="Prazos, pagamento e acompanhamento." />
         <div className="faq">
           {faq.map((f) => (
             <details key={f.q} className="card">
@@ -186,11 +187,13 @@ export function Faq() {
 
 export function Contact() {
   const [copied, setCopied] = useState(false);
+  const timer = useRef(0);
   async function copy() {
     try {
       await navigator.clipboard.writeText(site.discord);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 1800);
     } catch {
       /* clipboard blocked: the handle stays visible on the button */
     }
@@ -199,24 +202,36 @@ export function Contact() {
     <section id="contato" className="section">
       <div className="shell">
         <Reveal className="card contact">
-          <p className="eyebrow eyebrow-center">Contato</p>
-          <h2 className="h2" style={{ marginTop: 16 }}>
+          <RobloxLogo3D />
+          <h2 className="h2">
             Qual é o seu <span className="accent">próximo projeto?</span>
           </h2>
           <p className="lead">Conte a sua ideia. Eu respondo com o escopo, o prazo e os próximos passos.</p>
 
           <div className="contact-grid">
-            <button type="button" className="contact-item" onClick={copy} title="Copiar usuário">
+            <button type="button" className="contact-item" onClick={copy}>
               <BrandTile slug="discord" size={44} />
-              <span className="contact-value">{copied ? "Copiado!" : site.discord}</span>
+              <span>
+                <span className="contact-label">{copied ? "Discord: copiado" : "Discord: copiar usuário"}</span>
+                <span className="contact-value">{site.discord}</span>
+              </span>
+              <span className="contact-icon">
+                <Icon name={copied ? "check" : "copy"} size={18} />
+              </span>
             </button>
             <a className="contact-item" href={`mailto:${site.email}`}>
               <BrandTile slug="gmail" size={44} />
-              <span className="contact-value">{site.email}</span>
+              <span>
+                <span className="contact-label">E-mail</span>
+                <span className="contact-value">{site.email}</span>
+              </span>
             </a>
             <a className="contact-item" href={site.roblox} target="_blank" rel="noopener noreferrer">
               <BrandTile slug="roblox" size={44} />
-              <span className="contact-value">Perfil no Roblox ↗</span>
+              <span>
+                <span className="contact-label">Roblox</span>
+                <span className="contact-value">Ver perfil ↗</span>
+              </span>
             </a>
             <div className="contact-item">
               <BrandTile slug="roblox" size={44} />
@@ -247,6 +262,9 @@ export function Footer() {
           <BrandGlyph slug="roblox" size={14} color="#8a93ab" />
           {site.handle}
         </span>
+        <a href={ghostly.url} target="_blank" rel="noopener">
+          Ghostly: crie sua página ↗
+        </a>
         <a href="#inicio">Voltar ao topo ↑</a>
       </div>
     </footer>
