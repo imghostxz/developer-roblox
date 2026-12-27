@@ -46,18 +46,32 @@ export type Project = {
   featured?: boolean;
 };
 
-export const categories = ["Cinemáticas", "Sistemas", "Interfaces", "Studio"] as const;
+export const categories = ["Cinemáticas", "Mapas", "Sistemas", "Interfaces", "Studio"] as const;
 export type Category = (typeof categories)[number];
 
 const m = (id: string) => ({ video: `media/${id}.mp4`, poster: `media/posters/${id}.webp` });
 
 export const projects: Project[] = [
+  { id: "cine-lasuc", ...m("cine-lasuc"), category: "Cinemáticas", featured: true },
   { id: "cine-rua", ...m("cine-rua"), category: "Cinemáticas", featured: true },
   { id: "cine-gotico", ...m("cine-gotico"), category: "Cinemáticas", featured: true },
   { id: "cine-memes", ...m("cine-memes"), category: "Cinemáticas", featured: true },
   { id: "cine-pretobranco", ...m("cine-pretobranco"), category: "Cinemáticas" },
   { id: "cine-qcore", ...m("cine-qcore"), category: "Cinemáticas" },
   { id: "cine-femininas", ...m("cine-femininas"), category: "Cinemáticas" },
+  { id: "lasuc-01", image: "media/lasuc-01.webp", category: "Mapas" },
+  { id: "lasuc-02", image: "media/lasuc-02.webp", category: "Mapas" },
+  { id: "lasuc-03", image: "media/lasuc-03.webp", category: "Mapas" },
+  { id: "lasuc-04", image: "media/lasuc-04.webp", category: "Mapas" },
+  { id: "lasuc-05", image: "media/lasuc-05.webp", category: "Mapas" },
+  { id: "lasuc-06", image: "media/lasuc-06.webp", category: "Mapas" },
+  { id: "lasuc-07", image: "media/lasuc-07.webp", category: "Mapas" },
+  { id: "lasuc-08", image: "media/lasuc-08.webp", category: "Mapas" },
+  { id: "lasuc-09", image: "media/lasuc-09.webp", category: "Mapas" },
+  { id: "lasuc-10", image: "media/lasuc-10.webp", category: "Mapas" },
+  { id: "lasuc-11", image: "media/lasuc-11.webp", category: "Mapas" },
+  { id: "lasuc-12", image: "media/lasuc-12.webp", category: "Mapas" },
+  { id: "lasuc-13", image: "media/lasuc-13.webp", category: "Mapas" },
   { id: "sistema-skin", ...m("sistema-skin"), category: "Sistemas", featured: true },
   { id: "sistema-loja", ...m("sistema-loja"), category: "Sistemas" },
   { id: "ui-view-skin", image: "media/ui-view-skin.webp", category: "Interfaces" },
