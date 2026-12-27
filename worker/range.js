@@ -1,6 +1,11 @@
 // Static assets ignore Range requests; iOS Safari needs them to play video.
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.hostname === "developer-roblox.myghostly.com") {
+      url.hostname = "dev.myghostly.com";
+      return Response.redirect(url.toString(), 301);
+    }
     const range = request.headers.get("Range");
     const res = await env.ASSETS.fetch(request);
     const m = range && /^bytes=(\d*)-(\d*)$/.exec(range);

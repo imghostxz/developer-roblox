@@ -4,6 +4,9 @@
   "workers_dev": false,
   "preview_urls": false,
   "main": "./worker/range.js",
-  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/media/*.mp4"] },
-  "routes": [{ "pattern": "developer-roblox.myghostly.com", "custom_domain": true }]
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true },
+  "routes": [
+    { "pattern": "dev.myghostly.com", "custom_domain": true },
+    { "pattern": "developer-roblox.myghostly.com", "custom_domain": true }
+  ]
 }
