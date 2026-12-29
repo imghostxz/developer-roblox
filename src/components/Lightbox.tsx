@@ -176,7 +176,7 @@ export function Lightbox({
             ) : !open ? (
               <img className="lb-still" src={stillOf(p)} alt="" />
             ) : p.video ? (
-              <video key={p.id} src={asset(p.video)} poster={asset(p.poster)} controls autoPlay playsInline aria-label={p.title} />
+              <video key={p.id} data-square={p.square || undefined} src={asset(p.video)} poster={asset(p.poster)} controls autoPlay playsInline aria-label={p.title} />
             ) : (
               <iframe
                 key={p.id}

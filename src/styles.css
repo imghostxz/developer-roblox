@@ -942,6 +942,10 @@ video {
   background: #000;
   object-fit: contain;
 }
+.lb-stage > video[data-square] {
+  width: min(100%, calc(100dvh - 110px));
+  aspect-ratio: 1;
+}
 .lb-nav {
   position: absolute;
   top: 50%;

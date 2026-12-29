@@ -47,6 +47,7 @@ export type Project = {
   featured?: boolean;
   wide?: boolean;
   map?: MapId;
+  square?: boolean; // vídeo 1:1
 };
 
 export const categories = ["Cinemáticas", "Mapas", "Sistemas", "Interfaces", "Studio"] as const;
@@ -61,8 +62,20 @@ const video = (id: string) => ({
 const print = (id: string) => ({ image: `media/${id}.webp`, thumb: `media/thumbs/${id}.webp` });
 
 /* Álbuns de mapas. `covers`: três ids, da frente para o fundo. */
-export type MapId = "floresta" | "gotico" | "pastel";
+export type MapId = "estacao" | "pecas" | "floresta" | "gotico" | "pastel";
 export const maps: { id: MapId; title: string; text: string; covers: string[] }[] = [
+  {
+    id: "estacao",
+    title: "Estação abandonada",
+    text: "Metrô subterrâneo com chuva, poças, vagão aberto e luz quente nos cantos.",
+    covers: ["estacao-07", "estacao-03", "estacao-01"],
+  },
+  {
+    id: "pecas",
+    title: "Peças da estação",
+    text: "Modelos 3D feitos no Blender: vagões, escada, cartazes, vegetação e entulho.",
+    covers: ["peca-43", "peca-07", "peca-03"],
+  },
   {
     id: "floresta",
     title: "Floresta à noite",
@@ -84,6 +97,66 @@ export const maps: { id: MapId; title: string; text: string; covers: string[] }[
 ];
 
 export const projects: Project[] = [
+  { id: "cine-estacao", title: "Estação abandonada", video: "media/cine-estacao.mp4", poster: "media/posters/cine-estacao.webp", thumb: "media/thumbs/cine-estacao.webp", preview: "media/previews/cine-estacao.mp4", category: "Cinemáticas", map: "estacao", square: true },
+  { id: "estacao-01", title: "Saguão", ...print("estacao-01"), category: "Mapas", map: "estacao" },
+  { id: "estacao-02", title: "Chuva na claraboia", ...print("estacao-02"), category: "Mapas", map: "estacao" },
+  { id: "estacao-03", title: "Relâmpago", ...print("estacao-03"), category: "Mapas", map: "estacao" },
+  { id: "estacao-04", title: "Poça com onda", ...print("estacao-04"), category: "Mapas", map: "estacao" },
+  { id: "estacao-05", title: "Vagão na plataforma", ...print("estacao-05"), category: "Mapas", map: "estacao" },
+  { id: "estacao-06", title: "Janelas do vagão", ...print("estacao-06"), category: "Mapas", map: "estacao" },
+  { id: "estacao-07", title: "Dentro do vagão", ...print("estacao-07"), category: "Mapas", map: "estacao" },
+  { id: "estacao-08", title: "Parede central", ...print("estacao-08"), category: "Mapas", map: "estacao" },
+  { id: "estacao-09", title: "Cartaz e heras", ...print("estacao-09"), category: "Mapas", map: "estacao" },
+  { id: "estacao-10", title: "Banco", ...print("estacao-10"), category: "Mapas", map: "estacao" },
+  { id: "estacao-11", title: "Trilhos alagados", ...print("estacao-11"), category: "Mapas", map: "estacao" },
+  { id: "estacao-12", title: "Grade do túnel", ...print("estacao-12"), category: "Mapas", map: "estacao" },
+  { id: "estacao-13", title: "Passagem", ...print("estacao-13"), category: "Mapas", map: "estacao" },
+  { id: "estacao-14", title: "Escada", ...print("estacao-14"), category: "Mapas", map: "estacao" },
+  { id: "estacao-15", title: "Chuva no saguão", ...print("estacao-15"), category: "Mapas", map: "estacao" },
+  { id: "peca-01", title: "Abóbada", ...print("peca-01"), category: "Mapas", map: "pecas" },
+  { id: "peca-02", title: "Arandela", ...print("peca-02"), category: "Mapas", map: "pecas" },
+  { id: "peca-03", title: "Banco", ...print("peca-03"), category: "Mapas", map: "pecas" },
+  { id: "peca-04", title: "Batente", ...print("peca-04"), category: "Mapas", map: "pecas" },
+  { id: "peca-05", title: "Cartaz: costa", ...print("peca-05"), category: "Mapas", map: "pecas" },
+  { id: "peca-06", title: "Cartaz: café", ...print("peca-06"), category: "Mapas", map: "pecas" },
+  { id: "peca-07", title: "Cartaz: expresso", ...print("peca-07"), category: "Mapas", map: "pecas" },
+  { id: "peca-08", title: "Cartaz: teatro", ...print("peca-08"), category: "Mapas", map: "pecas" },
+  { id: "peca-09", title: "Claraboia", ...print("peca-09"), category: "Mapas", map: "pecas" },
+  { id: "peca-10", title: "Entulho", ...print("peca-10"), category: "Mapas", map: "pecas" },
+  { id: "peca-11", title: "Entulho com tábuas", ...print("peca-11"), category: "Mapas", map: "pecas" },
+  { id: "peca-12", title: "Escada", ...print("peca-12"), category: "Mapas", map: "pecas" },
+  { id: "peca-13", title: "Luminária fluorescente", ...print("peca-13"), category: "Mapas", map: "pecas" },
+  { id: "peca-14", title: "Parede do fundo norte", ...print("peca-14"), category: "Mapas", map: "pecas" },
+  { id: "peca-15", title: "Parede do fundo sul", ...print("peca-15"), category: "Mapas", map: "pecas" },
+  { id: "peca-16", title: "Grade do túnel", ...print("peca-16"), category: "Mapas", map: "pecas" },
+  { id: "peca-17", title: "Hera pendente", ...print("peca-17"), category: "Mapas", map: "pecas" },
+  { id: "peca-18", title: "Hera fina", ...print("peca-18"), category: "Mapas", map: "pecas" },
+  { id: "peca-19", title: "Hera densa", ...print("peca-19"), category: "Mapas", map: "pecas" },
+  { id: "peca-20", title: "Hera larga", ...print("peca-20"), category: "Mapas", map: "pecas" },
+  { id: "peca-21", title: "Lampião lateral", ...print("peca-21"), category: "Mapas", map: "pecas" },
+  { id: "peca-22", title: "Lampião central", ...print("peca-22"), category: "Mapas", map: "pecas" },
+  { id: "peca-23", title: "Parede lateral", ...print("peca-23"), category: "Mapas", map: "pecas" },
+  { id: "peca-24", title: "Lixo espalhado", ...print("peca-24"), category: "Mapas", map: "pecas" },
+  { id: "peca-25", title: "Sacos de lixo", ...print("peca-25"), category: "Mapas", map: "pecas" },
+  { id: "peca-26", title: "Caixotes quebrados", ...print("peca-26"), category: "Mapas", map: "pecas" },
+  { id: "peca-27", title: "Saguão", ...print("peca-27"), category: "Mapas", map: "pecas" },
+  { id: "peca-28", title: "Mato", ...print("peca-28"), category: "Mapas", map: "pecas" },
+  { id: "peca-29", title: "Parede central", ...print("peca-29"), category: "Mapas", map: "pecas" },
+  { id: "peca-30", title: "Passagem em arco", ...print("peca-30"), category: "Mapas", map: "pecas" },
+  { id: "peca-31", title: "Piso central", ...print("peca-31"), category: "Mapas", map: "pecas" },
+  { id: "peca-32", title: "Piso central, início", ...print("peca-32"), category: "Mapas", map: "pecas" },
+  { id: "peca-33", title: "Piso lateral", ...print("peca-33"), category: "Mapas", map: "pecas" },
+  { id: "peca-34", title: "Piso lateral, início", ...print("peca-34"), category: "Mapas", map: "pecas" },
+  { id: "peca-35", title: "Poça d'água", ...print("peca-35"), category: "Mapas", map: "pecas" },
+  { id: "peca-36", title: "Soleira", ...print("peca-36"), category: "Mapas", map: "pecas" },
+  { id: "peca-37", title: "Travessia direita", ...print("peca-37"), category: "Mapas", map: "pecas" },
+  { id: "peca-38", title: "Travessia esquerda", ...print("peca-38"), category: "Mapas", map: "pecas" },
+  { id: "peca-39", title: "Vagão antigo", ...print("peca-39"), category: "Mapas", map: "pecas" },
+  { id: "peca-40", title: "Trilho", ...print("peca-40"), category: "Mapas", map: "pecas" },
+  { id: "peca-41", title: "Túnel direito", ...print("peca-41"), category: "Mapas", map: "pecas" },
+  { id: "peca-42", title: "Túnel esquerdo", ...print("peca-42"), category: "Mapas", map: "pecas" },
+  { id: "peca-43", title: "Vagão de metrô", ...print("peca-43"), category: "Mapas", map: "pecas" },
+  { id: "peca-44", title: "Interior do vagão", ...print("peca-44"), category: "Mapas", map: "pecas" },
   { id: "cine-rua", title: "Cidade à noite", ...video("cine-rua"), category: "Cinemáticas", featured: true },
   { id: "cine-gotico", title: "Gótico vermelho", ...video("cine-gotico"), category: "Cinemáticas", featured: true, wide: true, map: "gotico" },
   { id: "cine-noturno", title: "Floresta à noite", ...video("cine-noturno"), category: "Cinemáticas", featured: true, map: "floresta" },
