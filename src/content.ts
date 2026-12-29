@@ -62,8 +62,14 @@ const video = (id: string) => ({
 const print = (id: string) => ({ image: `media/${id}.webp`, thumb: `media/thumbs/${id}.webp` });
 
 /* Álbuns de mapas. `covers`: três ids, da frente para o fundo. */
-export type MapId = "estacao" | "pecas" | "floresta" | "gotico" | "pastel";
+export type MapId = "castelo" | "estacao" | "pecas" | "floresta" | "gotico" | "pastel";
 export const maps: { id: MapId; title: string; text: string; covers: string[] }[] = [
+  {
+    id: "castelo",
+    title: "Castelo gótico",
+    text: "Noite com neblina: anjo no cemitério, ponte sobre o lago e um salão com trono.",
+    covers: ["castelo-06", "castelo-10", "castelo-02"],
+  },
   {
     id: "estacao",
     title: "Estação abandonada",
@@ -97,6 +103,20 @@ export const maps: { id: MapId; title: string; text: string; covers: string[] }[
 ];
 
 export const projects: Project[] = [
+  { id: "cine-castelo", title: "Castelo gótico", ...video("cine-castelo"), category: "Cinemáticas", map: "castelo" },
+  { id: "castelo-01", title: "Entrada com o anjo", ...print("castelo-01"), category: "Mapas", map: "castelo" },
+  { id: "castelo-02", title: "Anjo de perto", ...print("castelo-02"), category: "Mapas", map: "castelo" },
+  { id: "castelo-03", title: "Praça redonda", ...print("castelo-03"), category: "Mapas", map: "castelo" },
+  { id: "castelo-04", title: "Portão", ...print("castelo-04"), category: "Mapas", map: "castelo" },
+  { id: "castelo-05", title: "Ponte com arcos", ...print("castelo-05"), category: "Mapas", map: "castelo" },
+  { id: "castelo-06", title: "Fachada do castelo", ...print("castelo-06"), category: "Mapas", map: "castelo" },
+  { id: "castelo-07", title: "Vista aérea", ...print("castelo-07"), category: "Mapas", map: "castelo" },
+  { id: "castelo-08", title: "Salão principal", ...print("castelo-08"), category: "Mapas", map: "castelo" },
+  { id: "castelo-09", title: "Salão e escadaria", ...print("castelo-09"), category: "Mapas", map: "castelo" },
+  { id: "castelo-10", title: "Trono e cavaleiros", ...print("castelo-10"), category: "Mapas", map: "castelo" },
+  { id: "castelo-11", title: "Quadro no salão", ...print("castelo-11"), category: "Mapas", map: "castelo" },
+  { id: "castelo-12", title: "Corredor", ...print("castelo-12"), category: "Mapas", map: "castelo" },
+  { id: "castelo-13", title: "Fim do corredor", ...print("castelo-13"), category: "Mapas", map: "castelo" },
   { id: "cine-estacao", title: "Estação abandonada", video: "media/cine-estacao.mp4", poster: "media/posters/cine-estacao.webp", thumb: "media/thumbs/cine-estacao.webp", preview: "media/previews/cine-estacao.mp4", category: "Cinemáticas", map: "estacao", square: true },
   { id: "estacao-01", title: "Saguão", ...print("estacao-01"), category: "Mapas", map: "estacao" },
   { id: "estacao-02", title: "Chuva na claraboia", ...print("estacao-02"), category: "Mapas", map: "estacao" },
